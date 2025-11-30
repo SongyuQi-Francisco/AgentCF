@@ -1,0 +1,8 @@
+recbole
+torch>=1.8.0
+openai>=0.28.0
+fuzzywuzzy>=0.18.0
+tqdm>=4.65.0
+numpy>=1.21.0
+pandas>=1.3.0
+python-Levenshtein>=0.12.2
