@@ -13,6 +13,11 @@
     export api_base="Your openai.api_base"
     python run.py -m AgentCF -d CDs-100-user-dense --train_batch_size=20 --eval_batch_size=200 --max_his_len=20 --MAX_ITEM_LIST_LENGTH=20 --epochs=1 --shuffle=False --api_batch=20 --test_only=False
     ```
+
+    ```
+    python run.py -m AgentCF -d CDs-100-user-dense --train_batch_size=2 --eval_batch_size=2 --max_his_len=3 --MAX_ITEM_LIST_LENGTH=5 --epochs=1 --shuffle=False --api_batch=2 --test_only=True
+    ```
+    
 3. Evaluate (i.e. interaction inference)
     ```bash
     cd agentcf/

@@ -15,10 +15,12 @@ logger = getLogger()
 
 openai.api_key = os.environ.get("OPENAI_API_KEY")
 openai.proxy = os.environ.get("http_proxy")
-openai.proxy = os.environ.get("http_proxy")
-openai.api_base = os.environ.get("api_base")
 if openai.proxy is None:
     openai.proxy = os.environ.get("HTTP_PROXY")
+# 只在设置了自定义 api_base 时才覆盖默认值
+api_base_env = os.environ.get("OPENAI_API_BASE")
+if api_base_env:
+    openai.api_base = api_base_env
 if openai.api_key is None:
     logger.info(
         "OpenAI API key is not set. Please set the environment variable OPENAI_API_KEY"
@@ -29,7 +31,7 @@ else:
 
 
 class OpenAIChatArgs(BaseModelArgs):
-    model: str = Field(default="gpt-3.5-turbo")
+    model: str = Field(default="gpt-4o-mini")
     max_tokens: int = Field(default=2048)
     temperature: float = Field(default=1.0)
     top_p: int = Field(default=1)
@@ -61,10 +63,30 @@ class OpenAICompletion(BaseCompletionModel):
         self.api_key_list = kwargs.pop('api_key_list')
         # self.current_api_idx = 0
 
+    # 旧的 Completion API 代码已废弃，现在使用 ChatCompletion API
+    # def generate_response(self, prompt: str) -> LLMResult:
+    #     response = openai.Completion.create(prompt=prompt, **self.args.dict())
+    #     return LLMResult(
+    #         content=response["choices"][0]["text"],
+    #         send_tokens=response["usage"]["prompt_tokens"],
+    #         recv_tokens=response["usage"]["completion_tokens"],
+    #         total_tokens=response["usage"]["total_tokens"],
+    #     )
+
     def generate_response(self, prompt: str) -> LLMResult:
-        response = openai.Completion.create(prompt=prompt, **self.args.dict())
+        # 1. 【输入变化】Chat 模型不接受纯文本 prompt，需要封装成 messages 列表
+        messages = [{"role": "user", "content": prompt}]
+
+        # 2. 【接口变化】使用 ChatCompletion 而不是 Completion
+        # 注意：你需要确保 self.args.dict() 里的 model 参数已经改成了 "gpt-4o-mini"
+        response = openai.ChatCompletion.create(
+            messages=messages, 
+            **self.args.dict()
+        )
+
         return LLMResult(
-            content=response["choices"][0]["text"],
+            # 3. 【输出解析变化】Chat 模型的内容在 message['content'] 里，而不是 text
+            content=response["choices"][0]["message"]["content"],
             send_tokens=response["usage"]["prompt_tokens"],
             recv_tokens=response["usage"]["completion_tokens"],
             total_tokens=response["usage"]["total_tokens"],
@@ -148,8 +170,7 @@ class OpenAIEmbedding(BaseCompletionModel):
                 continue
 
 
-@llm_registry.register("gpt-3.5-turbo-16k-0613")
-@llm_registry.register("gpt-3.5-turbo")
+@llm_registry.register("gpt-4o-mini")
 @llm_registry.register("gpt-4")
 class OpenAIChat(BaseChatModel):
     args: OpenAIChatArgs = Field(default_factory=OpenAIChatArgs)
@@ -167,6 +188,7 @@ class OpenAIChat(BaseChatModel):
         self.api_key_list = kwargs.pop('api_key_list')
 
     def _construct_messages(self, prompts: list):
+        """构造批量消息列表，返回列表的列表，每个子列表是一个完整的对话"""
         messages = []
         for prompt in prompts:
             messages.append([
@@ -176,7 +198,8 @@ class OpenAIChat(BaseChatModel):
 
 
     def generate_response(self, prompt: str) -> LLMResult:
-        messages = self._construct_messages(prompt)
+        # 对于单个 prompt，直接构造消息列表（不是嵌套列表）
+        messages = [{"role": "user", "content": prompt}]
         try:
             response = openai.ChatCompletion.create(
                 messages=messages, **self.args.dict()

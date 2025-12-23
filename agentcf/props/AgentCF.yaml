@@ -5,22 +5,27 @@ train_neg_sample_args:
   distribution: popularity
   sample_num: 1
 #llm_model: text-davinci-003
-llm_model: gpt-3.5-turbo
+llm_model: gpt-4o-mini
 embedding_model: text-embedding-ada-002
 llm_temperature: 0.2
 llm_temperature_test: 0
 max_tokens: 2000
 max_tokens_chat: 3000
 sample_num: 200
+#sample_num: 4
 api_batch: 20
+#api_batch: 4
 chat_api_batch: 10
+#chat_api_batch: 2
 match_rule: fuzzy
 saved: True
 loaded: ~
-evaluation: basic  # Three modes in evaluation: basic, rag, sequential
-all_update_rounds: 2
+evaluation: sequential  # Three modes in evaluation: basic, rag, sequential
+#all_update_rounds: 2
+all_update_rounds: 1
 update_neg_item: ~
 test_only: ~
+#test_only: True
 item_representation: direct
 
 # TODO: prompt in backward part

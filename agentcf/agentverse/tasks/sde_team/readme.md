@@ -10,7 +10,7 @@ The performance on [HumanEval](https://github.com/openai/human-eval) is shown be
 | &nbsp;&nbsp;&nbsp;&nbsp;+ CodeT*                      | 0.658     |
 | PaLM Coder (540B)*              | 0.36      |
 | GPT-4*                          | 0.67      |
-| ChatGPT (gpt-3.5-turbo)*        | 0.573     |
+| ChatGPT (gpt-4o-mini)*        | 0.573     |
 | &nbsp;&nbsp;&nbsp;&nbsp;+ Self-collaboration*         | 0.744     |
 | &nbsp;&nbsp;&nbsp;&nbsp;+ Our *sde_team/sde_team_2players* | **0.799**     |
 

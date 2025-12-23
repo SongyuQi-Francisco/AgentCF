@@ -224,7 +224,7 @@ agents:
     verbose: true
     receiver: [code_writer, code_reviewer]
     llm:
-      llm_type: gpt-3.5-turbo
+      llm_type: gpt-4o-mini
       temperature: 0.3
       max_tokens: 1024
 
@@ -237,7 +237,7 @@ agents:
     verbose: true
     receiver: [code_writer]
     llm:
-      llm_type: gpt-3.5-turbo
+      llm_type: gpt-4o-mini
       temperature: 0.3
       max_tokens: 1024
 
@@ -247,6 +247,6 @@ agents:
     prompt_template: *prompt
     verbose: true
     llm:
-      llm_type: gpt-3.5-turbo
+      llm_type: gpt-4o-mini
       temperature: 1.0
       max_tokens: 1024

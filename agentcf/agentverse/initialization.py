@@ -28,7 +28,7 @@ def load_agent(agent_config: Dict) -> BaseAgent:
     llm = load_llm(agent_config.get("llm", "text-davinci-003"))
     agent_config["llm"] = llm
     agent_config["output_parser"] = output_parser_registry.build(agent_config['output_parser_type'])
-    llm_chat = load_llm(agent_config.get("llm_chat", "gpt-3.5-turbo"))
+    llm_chat = load_llm(agent_config.get("llm_chat", "gpt-4o-mini"))
     
     agent_config["llm_chat"] = llm_chat
     agent_type = agent_config.pop("agent_type", "conversation")

@@ -61,7 +61,7 @@ class AgentCF(SequentialRecommender):
              'llm': {'model': self.config['embedding_model'], 'temperature': self.config['llm_temperature'],
                      'max_tokens': self.config['max_tokens'], 'llm_type': 'embedding',
                      'api_key_list': self.config['api_key_list'], 'current_key_idx': self.config['current_key_idx']},
-             'llm_chat': {'model': 'gpt-3.5-turbo-16k-0613', 'llm_type': 'gpt-3.5-turbo-16k-0613',
+             'llm_chat': {'model': 'gpt-4o-mini', 'llm_type': 'gpt-4o-mini',
                           'temperature': self.config['llm_temperature'], 'max_tokens': self.config['max_tokens_chat'],
                           'api_key_list': self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
              'agent_mode': 'embedding', 'output_parser_type': 'recommender',
@@ -120,7 +120,7 @@ class AgentCF(SequentialRecommender):
              'memory':[],
             'prompt_template': self.config['system_prompt_template'],
             'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'], 'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx'], },
-            'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature_test'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx'],},
+            'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature_test'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx'],},
             'agent_mode':'system','output_parser_type':'recommender',
             'system_prompt_template_backward': self.config['system_prompt_template_backward'],
             'system_prompt_template_evaluation_basic': self.config['system_prompt_template_evaluation_basic'],
@@ -139,7 +139,7 @@ class AgentCF(SequentialRecommender):
         user_context[0] = {'agent_type':'useragent', 'role_description':{'age': '[PAD]', 'user_gender': '[PAD]','user_occupation':'[PAD]'},'memory_1':['[PAD]'],'update_memory':['[PAD]'],
                      'role_description_string_1':'[PAD]','role_description_string_3':'[PAD]', 'role_task':'[PAD]','prompt_template': self.config['user_prompt_template'], 'user_prompt_system_role': self.config['user_prompt_system_role'],
                      'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                     'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                     'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                      'agent_mode':'user','output_parser_type':'useragent','historical_interactions':[], 'user_prompt_template_true': self.config['user_prompt_template_true']}
         feat_path = None
         if 'ml-' in self.dataset_name:
@@ -171,7 +171,7 @@ class AgentCF(SequentialRecommender):
                         'prompt_template': self.config['user_prompt_template'],
 
                         'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                        'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                        'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                         'agent_mode':'user','output_parser_type':'useragent','historical_interactions':[], 'user_prompt_template_true': self.config['user_prompt_template_true']}
             return user_context
         else:
@@ -187,7 +187,7 @@ class AgentCF(SequentialRecommender):
                         'prompt_template': self.config['user_prompt_template'],
 
                         'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                        'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                        'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                         'agent_mode':'user','output_parser_type':'useragent','historical_interactions':[], 'user_prompt_template_true': self.config['user_prompt_template_true']}
             return user_context
 
@@ -198,7 +198,7 @@ class AgentCF(SequentialRecommender):
         item_context[0] = {'agent_type':'itemagent', 'role_description':{'item_title': '[PAD]', 'item_release_year': '[PAD]','item_class':'[PAD]'},'memory':['[PAD]'],'memory_embedding':{},'update_memory':['[PAD]'], 'item_prompt_template_true': self.config['item_prompt_template_true'],
                      'role_description_string':'[PAD]', 'role_task':'[PAD]', 'prompt_template': self.config['user_prompt_template'],
                      'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                     'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                     'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                      'agent_mode':'user','output_parser_type':'itemagent'}
         feat_path = None
         init_item_descriptions = []
@@ -218,7 +218,7 @@ class AgentCF(SequentialRecommender):
                         'role_description_string': role_description_string,
                         'prompt_template': self.config['item_prompt_template'],
                         'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                        'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                        'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                         'agent_mode':'item',
                          'item_prompt_template_true': self.config['item_prompt_template_true'],
                         'output_parser_type':'itemagent'}
@@ -246,7 +246,7 @@ class AgentCF(SequentialRecommender):
                         'prompt_template': self.config['item_prompt_template'],
                          'item_prompt_template_true': self.config['item_prompt_template_true'],
                         'llm':{'model':self.config['llm_model'],'llm_type':self.config['llm_model'],'temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
-                        'llm_chat':{'model':'gpt-3.5-turbo-16k-0613','llm_type':'gpt-3.5-turbo-16k-0613','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
+                        'llm_chat':{'model':'gpt-4o-mini','llm_type':'gpt-4o-mini','temperature':self.config['llm_temperature'],'max_tokens':self.config['max_tokens_chat'],'api_key_list':self.config['api_key_list'],'current_key_idx': self.config['current_key_idx']},
                         'agent_mode':'item',
                         'output_parser_type':'itemagent'}
                     init_item_descriptions.append(role_description_string)

@@ -60,7 +60,7 @@ class AgentCF(SequentialRecommender):
              'llm': {'model': self.config['embedding_model'], 'temperature': self.config['llm_temperature'],
                      'max_tokens': self.config['max_tokens'], 'llm_type': 'embedding',
                      'api_key_list': self.config['api_key_list'], 'current_key_idx': self.config['current_key_idx']},
-             'llm_chat': {'model': 'gpt-3.5-turbo-16k-0613', 'llm_type': 'gpt-3.5-turbo-16k-0613',
+             'llm_chat': {'model': 'gpt-4o-mini', 'llm_type': 'gpt-4o-mini',
                           'temperature': self.config['llm_temperature'], 'max_tokens': self.config['max_tokens_chat'],
                           'api_key_list': self.config['api_key_list']
                           ,'current_key_idx': self.config['current_key_idx']},
@@ -121,7 +121,7 @@ class AgentCF(SequentialRecommender):
              'prompt_template': self.config['system_prompt_template'],
              'llm' :{'model' :self.config['llm_model'] ,'llm_type' :self.config['llm_model'], 'temperature' :self.config['llm_temperature'] ,'max_tokens' :self.config['max_tokens']
                      ,'api_key_list' :self.config['api_key_list'] ,'current_key_idx': self.config['current_key_idx'], },
-             'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+             'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                           ,'temperature' :self.config['llm_temperature_test']
                           ,'max_tokens' :self.config['max_tokens_chat'] ,'api_key_list' :self.config['api_key_list']
                           ,'current_key_idx': self.config['current_key_idx'] ,},
@@ -148,7 +148,7 @@ class AgentCF(SequentialRecommender):
                                    ,'temperature' :self.config['llm_temperature']
                                    ,'max_tokens' :self.config['max_tokens'] ,'api_key_list' :self.config['api_key_list']
                                    ,'current_key_idx': self.config['current_key_idx']},
-                           'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                           'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                         ,'temperature' :self.config['llm_temperature']
                                         ,'max_tokens' :self.config['max_tokens_chat']
                                         ,'api_key_list' :self.config['api_key_list']
@@ -188,7 +188,7 @@ class AgentCF(SequentialRecommender):
                                  ,'temperature' :self.config['llm_temperature'] ,'max_tokens' :self.config['max_tokens']
                                  ,'api_key_list' :self.config['api_key_list']
                                  ,'current_key_idx': self.config['current_key_idx']},
-                         'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                         'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                       ,'temperature' :self.config['llm_temperature']
                                       ,'max_tokens' :self.config['max_tokens_chat']
                                       ,'api_key_list' :self.config['api_key_list']
@@ -211,7 +211,7 @@ class AgentCF(SequentialRecommender):
                              ,'temperature' :self.config['llm_temperature'] ,'max_tokens' :self.config['max_tokens']
                              ,'api_key_list' :self.config['api_key_list']
                              ,'current_key_idx': self.config['current_key_idx']},
-                     'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                     'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                   ,'temperature' :self.config['llm_temperature']
                                   ,'max_tokens' :self.config['max_tokens_chat']
                                   ,'api_key_list' :self.config['api_key_list']
@@ -231,7 +231,7 @@ class AgentCF(SequentialRecommender):
                                    ,'temperature' :self.config['llm_temperature']
                                    ,'max_tokens' :self.config['max_tokens'] ,'api_key_list' :self.config['api_key_list']
                                    ,'current_key_idx': self.config['current_key_idx']},
-                           'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                           'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                         ,'temperature' :self.config['llm_temperature']
                                         ,'max_tokens' :self.config['max_tokens_chat']
                                         ,'api_key_list' :self.config['api_key_list']
@@ -258,7 +258,7 @@ class AgentCF(SequentialRecommender):
                                  ,'temperature' :self.config['llm_temperature'] ,'max_tokens' :self.config['max_tokens']
                                  ,'api_key_list' :self.config['api_key_list']
                                  ,'current_key_idx': self.config['current_key_idx']},
-                         'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                         'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                       ,'temperature' :self.config['llm_temperature']
                                       ,'max_tokens' :self.config['max_tokens_chat']
                                       ,'api_key_list' :self.config['api_key_list']
@@ -293,7 +293,7 @@ class AgentCF(SequentialRecommender):
                                  ,'temperature' :self.config['llm_temperature'] ,'max_tokens' :self.config['max_tokens']
                                  ,'api_key_list' :self.config['api_key_list']
                                  ,'current_key_idx': self.config['current_key_idx']},
-                         'llm_chat' :{'model' :'gpt-3.5-turbo-16k-0613' ,'llm_type' :'gpt-3.5-turbo-16k-0613'
+                         'llm_chat' :{'model' :'gpt-4o-mini' ,'llm_type' :'gpt-4o-mini'
                                       ,'temperature' :self.config['llm_temperature']
                                       ,'max_tokens' :self.config['max_tokens_chat']
                                       ,'api_key_list' :self.config['api_key_list']
