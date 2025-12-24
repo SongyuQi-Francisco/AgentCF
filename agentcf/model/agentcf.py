@@ -641,15 +641,13 @@ class AgentCF(SequentialRecommender):
     def full_sort_predict(self, interaction, idxs):
         """
         Main function to rank with LLMs
-
-        :param interaction:
-        :param idxs: item id retrieved by candidate generation models [batch_size, candidate_size]
-        :return: score
         """
 
         batch_size = idxs.shape[0]
         batch_pos_item = interaction[self.ITEM_ID]
-        # TODO: load previously saved user and item agents' memories
+        path = None  # 初始化 path 变量
+        
+        # 加载记忆 (原代码部分)
         if self.config['loaded']:
             self.record_idx = self.config['saved_idx']
             path = osp.join(self.config['data_path'], 'saved', f'{self.record_idx}',)
@@ -661,12 +659,17 @@ class AgentCF(SequentialRecommender):
                     self.user_agents[user_id].memory_1.append(user_description)
             batch_user = interaction[self.USER_ID]
             for i, user in enumerate(batch_user):
-                self.user_agents[int(user)].historical_interactions = np.load(f'{path}/user_embeddings_{self.user_id_token[int(user)]}.npy',allow_pickle=True).item()
-                self.rec_agent.user_examples[int(user)] = np.load(f'{path}/user_examples_{self.user_id_token[int(user)]}.npy', allow_pickle=True).item()
+                try:
+                    self.user_agents[int(user)].historical_interactions = np.load(f'{path}/user_embeddings_{self.user_id_token[int(user)]}.npy',allow_pickle=True).item()
+                    self.rec_agent.user_examples[int(user)] = np.load(f'{path}/user_examples_{self.user_id_token[int(user)]}.npy', allow_pickle=True).item()
+                except FileNotFoundError:
+                    pass # 防止文件不存在报错
+            
             for i, item in enumerate(range(self.n_items)):
                 if os.path.exists(f'{path}/item_embeddings_{self.item_id_token[int(item)]}.npy'):
                     self.item_agents[int(item)].memory_embedding = np.load(f'{path}/item_embeddings_{self.item_id_token[int(item)]}.npy',allow_pickle=True).item()
 
+        # 保存逻辑（当 saved=True 且 loaded=False 时）
         if self.config['saved'] and not self.config['loaded']:
             path = osp.join(self.config['data_path'], 'saved', f'{self.record_idx}',)
             if not os.path.exists(path):
@@ -683,75 +686,134 @@ class AgentCF(SequentialRecommender):
                     np.save(f'{path}/user_examples_{self.user_id_token[user_id]}.npy',
                             self.rec_agent.user_examples[int(user_id)])
 
+        # ================== 【RAG 模式强制生成向量】 ==================
+        # 注意：必须在加载数据之后执行，因为需要先加载 memory_embedding
+        if self.config['evaluation'] in ['rag', 'retrieval']:
+            if not hasattr(self, '_vectors_ready'):
+                print("🚀 [RAG Mode] 检查 Item 向量...")
+                
+                texts_to_embed = []
+                item_ids_map = []
+
+                # 1. 扫描所有 Item，找出没有向量的
+                for item_id in range(self.n_items):
+                    agent = self.item_agents[item_id]
+                    if agent.memory_embedding:
+                        latest_text = list(agent.memory_embedding.keys())[-1]
+                        current_vec = agent.memory_embedding[latest_text]
+                        
+                        # 判断向量是否为空
+                        is_empty = False
+                        if current_vec is None:
+                            is_empty = True
+                        elif isinstance(current_vec, (list, np.ndarray)) and len(current_vec) == 0:
+                            is_empty = True
+                        
+                        if is_empty:
+                            texts_to_embed.append(latest_text)
+                            item_ids_map.append(item_id)
+                
+                # 2. 批量生成向量
+                if texts_to_embed:
+                    print(f"📦 正在为 {len(texts_to_embed)} 个商品生成 Embedding (这会消耗 API)...")
+                    try:
+                        embeddings = self.generate_embedding(texts_to_embed)
+                        for idx, vec in enumerate(embeddings):
+                            real_item_id = item_ids_map[idx]
+                            text = texts_to_embed[idx]
+                            self.item_agents[real_item_id].memory_embedding[text] = vec
+                        print("✅ Item 向量生成完毕！")
+                    except Exception as e:
+                        print(f"❌ 向量生成失败: {e}")
+                else:
+                    print("✅ 检测到向量已存在，跳过生成。")
+                
+                self._vectors_ready = True
+        # ================== 【修改结束】 ==================
+
+        # 打印信息 (原代码部分)
         all_candidate_idxs = set(idxs.view(-1).tolist())
         untrained_candidates = []
         for item in range(1, self.n_items):
-            if list(self.item_agents[item].memory_embedding.keys())[-1].startswith('The CD is called'):
-                if item in all_candidate_idxs:
-                    untrained_candidates.append(item)
+            if self.item_agents[item].memory_embedding:  # 加个安全检查
+                if list(self.item_agents[item].memory_embedding.keys())[-1].startswith('The CD is called'):
+                    if item in all_candidate_idxs:
+                        untrained_candidates.append(item)
         print(f"In the reranking stage, there are {len(set(all_candidate_idxs))} candidates in total. \n There are {len(untrained_candidates)} have not been trained.")
         print("!!!")
-
 
         batch_user = interaction['user_id']
         batch_user_descriptions = []
         for i in range(batch_size):
             batch_user_descriptions.append(self.user_agents[int(batch_user[i])].memory_1[-1])
-        if self.config['evaluation'] == 'rag' and self.config['item_representation'] == 'rag':
+        
+        # RAG 模式下生成用户当前描述的 Embedding
+        if self.config['evaluation'] in ['rag', 'retrieval'] or self.config['item_representation'] == 'rag':
             batch_user_embedding_description = self.generate_embedding(batch_user_descriptions)
         else:
             batch_user_embedding_description = None
 
         scores = torch.full((batch_user.shape[0], self.n_items), -10000.)
-        user_descriptions, list_of_item_descriptions, candidate_texts, user_his_texts, batch_user_embedding_explanations, batch_user_his, batch_select_examples = [], [], [], [], [], [], None
+        user_descriptions, list_of_item_descriptions, candidate_texts, user_his_texts, batch_user_his, batch_select_examples = [], [], [], [], [], None
+        
         for i in range(batch_size):
             user_id = int(batch_user[i])
-            user_his_text, candidate_text, candidate_text_order, candidate_idx, candidate_text_order_description = self.get_batch_inputs(interaction, idxs, i, batch_user_embedding_description)
+            user_embedding_i = batch_user_embedding_description[i] if batch_user_embedding_description is not None else None
+            user_his_text, candidate_text, candidate_text_order, candidate_idx, candidate_text_order_description = self.get_batch_inputs(interaction, idxs, i, user_embedding_i)
+            
             user_descriptions.append(self.user_agents[user_id].memory_1[-1])
             user_his_texts.append(user_his_text)
             list_of_item_descriptions.append('\n\n'.join(candidate_text_order_description))
             candidate_texts.append(candidate_text)
             batch_user_his.append(list(self.rec_agent.user_examples[user_id].keys()))
 
-
-        if self.config['evaluation'] == 'rag':
+        # ================== 【RAG 模式：检索用户历史描述】 ==================
+        if self.config['evaluation'] in ['rag', 'retrieval']:
             batch_select_examples = []
             query_embeddings = self.generate_embedding(list_of_item_descriptions)
+            
             for i in tqdm(range(batch_size)):
-                user_his_descriptions = self.user_agents[int(batch_user[i])].memory_1[1:-1]
-                user_his_description_embeddings = self.generate_embedding(user_his_descriptions)
-                distances = distances_from_embeddings(query_embeddings[i], user_his_description_embeddings)
-                index = indices_of_nearest_neighbors_from_distances(distances)[0]
-                batch_select_examples.append(user_his_descriptions[index])
-            np.save(os.path.join(path,'batch_select_examples.npy'), np.array(batch_select_examples))
+                user_memory = self.user_agents[int(batch_user[i])].memory_1
+                current_description = user_descriptions[i]  # memory_1[-1]
+                
+                if len(user_memory) > 2:
+                    # 有足够的历史记录，使用中间的描述进行 RAG 检索
+                    user_his_descriptions = user_memory[1:-1]
+                    user_his_description_embeddings = self.generate_embedding(user_his_descriptions)
+                    
+                    if len(user_his_description_embeddings) > 0 and len(query_embeddings) > i:
+                        distances = distances_from_embeddings(query_embeddings[i], user_his_description_embeddings)
+                        if len(distances) > 0:
+                            index = indices_of_nearest_neighbors_from_distances(distances)[0]
+                            selected = user_his_descriptions[index]
+                            # 确保选择的历史描述与当前描述不同
+                            if selected != current_description:
+                                batch_select_examples.append(selected)
+                            else:
+                                # 如果相同，使用初始描述
+                                batch_select_examples.append(user_memory[0])
+                        else:
+                            batch_select_examples.append(user_memory[0])
+                    else:
+                        batch_select_examples.append(user_memory[0])
+                else:
+                    # 历史记录不足时，使用初始描述作为"过去的偏好"
+                    # 这样 user_past_description 和 user_description 才会不同
+                    batch_select_examples.append(user_memory[0])
+            
+            # 只有当路径存在时才保存
+            if self.config['saved'] and path is not None and os.path.exists(path):
+                np.save(os.path.join(path,'batch_select_examples.npy'), np.array(batch_select_examples))
+        # ================== 【修改结束】 ==================
 
         if self.config['evaluation'] != 'sequential':
             user_his_texts = None
+            
         evaluation_prompts, messages = self.evaluation(batch_user, user_descriptions, user_his_texts, list_of_item_descriptions, batch_select_examples)
 
-
-
-        # # TODO: logging
-        # for i in range(batch_size):
-        #     user_id = int(batch_user[i])
-        #     pos_item = int(batch_pos_item[i])
-        #     path = osp.join(self.config['record_path'], self.dataset_name, 'record', f'user_record_{self.record_idx}')
-        #     with open(osp.join(path, f'user.{user_id}'), 'a') as f:
-        #         f.write('~' * 20 + 'New interaction' + '~' * 20 + '\n')
-        #         f.write(
-        #             f'The evaluation prompts are as follows: {evaluation_prompts[i]}\n\n')
-        #
-        #         f.write(f'The system results are as follows: {messages[i]} \n\n')
-        #         f.write(
-        #             f"The pos item is: {self.item_agents[pos_item].role_description['item_title']}. Its related descriptions is as follows: {list(self.item_agents[pos_item].memory_embedding.keys())[-1]} \n\n")
-
-        batch_pos_item = interaction[self.ITEM_ID]
-    
-        self.parsing_output_text(scores, messages, idxs, candidate_texts,batch_pos_item)
+        # Parsing output...
+        self.parsing_output_text(scores, messages, idxs, candidate_texts, batch_pos_item)
         return scores
-
-
-
 
     def evaluation(self, batch_user, user_descriptions, user_his_texts, list_of_item_descriptions, batch_select_examples=None):
         batch_size = len(user_descriptions)
